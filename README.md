@@ -28,4 +28,4 @@ moloc is avaliable at https://github.com/clagiamba/moloc.
 We select the MR result of the chromosome 12 gene expression-to-microbiome composition in transverse colon as an example. 
 ## Interactive database
 We compile the gene-microbiome-disease regulatory maps into our interactive database. 
-https://xiongxslab.github.io/microbiomeMR/
+https://xiongxslab.github.io/microbiomeMR/.
