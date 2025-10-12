@@ -8,13 +8,13 @@ library(plinkbinr)
 library(foreach)
 library(doParallel)
 
-#####generate pairs (take transverse colon as example, and name the script as MR.R)
+#####generate pairs (take sigmoid colon as example, and name the script as MR.R)
 
 args <- commandArgs(T)
 samples <- args[1]
 
 Chr <- args[2]
- Phe1.dat <- paste0("/data/slurm/wanghc/microbiome_QTL/MR_gut_microbiome/Colon-microbiome/eQTL-microbiome/Colon_Transerve.eQTL__expo/",Chr, ".1.txt")
+ Phe1.dat <- paste0("/data/slurm/wanghc/microbiome_QTL/MR_gut_microbiome/Colon-microbiome/eQTL-microbiome/Colon_Sigmoid.eQTL__expo/",Chr, ".1.txt")
   Phe2.dat <- paste0("/data/slurm/wanghc/microbiome_QTL/MR_gut_microbiome/gut_microbiome_genus/",samples,"/",samples,"_", Chr, ".1.txt.gz")
     Phe1_dat_test <- fread(file =  Phe1.dat, sep = "\t", header = FALSE, 
                            col.names = c("Phenotype", "SNP", "beta", "pval","se","eaf","effect_allele", "other_allele","samplesize"))
@@ -34,7 +34,7 @@ Chr <- args[2]
       ungroup() 
     
   
-    write.table(data, file=print(paste0("/data/slurm/wanghc/microbiome_QTL/MR_gut_microbiome/Transverse-microbiome_genus_stringent/","Transverse_eQTL-",samples,"/Transverse
+    write.table(data, file=print(paste0("/data/slurm/wanghc/microbiome_QTL/MR_gut_microbiome/Sigmoid-microbiome_genus_stringent/","Sigmoid_eQTL-",samples,"/Sigmoid
 _eQTL-",samples,".",Chr,".pair")), quote = 
                   FALSE, sep = "\t", row.names = FALSE, col.names = FALSE)
 
