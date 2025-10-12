@@ -8,7 +8,7 @@ library(plinkbinr)
 library(foreach)
 library(doParallel)
 
-#####generate pairs (take transverse colon as example)
+#####generate pairs (take transverse colon as example, and name the script as MR.R)
 
 args <- commandArgs(T)
 samples <- args[1]
@@ -102,6 +102,14 @@ Phe2_out_dat_test <- Phe2_out_dat_test %>% filter(SNP %in% Phe1_exp_dat_test$SNP
     stopImplicitCluster()
     stopCluster(cl)
 
+cat ../genus.txt |sed -n  '1,116p' | while read s
+do
+        cat ../chr.txt  | while read b
+do
+        /usr/local/bin/Rscript  MR.R  ${s}  ${b}
+done
+done
+
 
 ###### sensitivity test 
 ####Pleiotropy test
@@ -154,6 +162,15 @@ res<- foreach(i = 1:nrow(mr_pairs), .combine = rbind, .packages = c("dplyr", "Tw
 write.table(res, file = print(paste0("/data/slurm/wanghc/microbiome_QTL/MR_gut_microbiome/Transverse-microbiome_genus_stringent/","Transverse_eQTL-",samples,"/Transverse_eQTL-",samples,".",Chr,".pleio")), quote = FALSE, sep = "\t", row.names = FALSE)
 stopImplicitCluster()
 stopCluster(cl)
+
+cat ../genus.txt |sed -n  '1,116p' | while read s
+
+do
+        cat ../chr.txt  | while read b
+do
+        /usr/local/bin/Rscript pleio.R  ${s}  ${b}
+done
+done
 #####leave one out test
 args <- commandArgs(T)
 samples <- args[1]
@@ -204,6 +221,16 @@ res<- foreach(i = 1:nrow(mr_pairs), .combine = rbind, .packages = c("dplyr", "Tw
  write.table(res, file = print(paste0("//data/slurm/wanghc/microbiome_QTL/MR_gut_microbiome/Transverse-microbiome_genus_stringent/","Transverse_eQTL-",samples,"/Transverse_eQTL-",samples,".",Chr,".rmloo")), quote = FALSE, sep = "\t", row.names = FALSE,col.names = T)
 stopImplicitCluster()
 stopCluster(cl)
+cat ../genus.txt |sed -n  '1,116p' | while read s
+do
+        cat ../chr.txt  | while read b
+do
+        /usr/local/bin/Rscript  loo.R   ${s}  ${b}
+done
+done
+
+
+
 #####Pass the sensitivity test and HEIDI test and study-wise FDR
 
 MR_1 <-  fread(file = "/data/slurm/wanghc/microbiome_QTL/MR_gut_microbiome/study_wise_BH_MR/Transverse_eQTL.all.MR" , sep = "\t", header = T)%>% mutate(Tissue="Transverse")
