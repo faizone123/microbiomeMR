@@ -25,6 +25,16 @@ Phe_dat <-fread(file = Phe1.dat, sep = "\t", header = F,
   write.table(Phe_dat, file = Phe_esd_file, quote = FALSE, sep = "\t", row.names = FALSE)
   all_data[[chr]] <- Phe_dat
 }
+cat chr.txt|sed -n '1,116p' |while read s
+
+do
+
+        cat /data/slurm/wanghc/microbiome_QTL/MR_gut_microbiome/gut_microbiome_genus/genus.txt |while read a
+do
+        /usr/local/bin/Rscript  process_mbQTL.R ${s}  ${a}
+
+done
+done
 
 merged_data <- bind_rows(all_data)
 
