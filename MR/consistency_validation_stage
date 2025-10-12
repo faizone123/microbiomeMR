@@ -1,0 +1,89 @@
+MR <- fread(file = "/data/slurm/wanghc/microbiome_QTL/validation_eQTL/study_BH_MR/Transverse-microbiome.filtered.gene.MR", sep = "\t") #####validation MR
+MR_2<- fread(file = "/data/slurm/wanghc/microbiome_QTL/MR_gut_microbiome/study_wise_BH_MR/study_wise_BH/Transverse_eQTL.filtered.smr.gene.loo.MR", sep = "\t")
+common <- inner_join(MR_2, MR, by = c("gene_name", "outcome"), suffix = c(".orig", ".repl"))
+
+# regression on common pairs
+df_lm <- common %>% transmute(b_original = b.orig, b_replication = b.repl)
+fit <- lm(b_replication ~ b_original, data = df_lm)
+r2  <- summary(fit)$r.squared
+pval <- coef(summary(fit))[2, "Pr(>|t|)"]
+
+# rows unique to each file
+mr1_only <- anti_join(MR_1, MR_2, by = c("gene_name", "outcome"))
+mr2_only <- anti_join(MR_2, MR_1, by = c("gene_name", "outcome"))
+
+common_1 <- inner_join(MR_Transverse_all, mr2_only, by = c("gene_name", "outcome"))
+
+
+# make a single plotting frame
+plot_df <- bind_rows(
+  # common pairs: real x–y
+  common %>% transmute(x = b.orig, y = b.repl, group = "Common"),
+  # originals (unique): place along axes so you can see their distributions,
+  # use color to indicate which file they came from
+  mr1_only %>% transmute(x = b, y = 0, group = "orig"),
+  mr2_only %>% transmute(x = 0, y = b, group = "repl")
+)
+
+
+View(plot_df)
+# choose colors & shapes
+cols  <- c("orig" = "#1f78b4", "repl" = "#33a02c", "Common" = "black")
+shps  <- c("orig" = 16, "repl" = 16, "Common" = 17)  # triangles for common
+
+# plot
+ggplot(plot_df, aes(x = x, y = y, color = group, shape = group)) +
+  geom_point(alpha = 0.7, size = 1.2) +
+  # regression line only for common pairs
+  geom_smooth(
+    data = filter(plot_df, group == "Common"),
+    method = "lm", se = TRUE, color = "black", linewidth = 0.6
+  ) +
+  geom_hline(yintercept = 0, linewidth = 0.5, color = "black") +
+  geom_vline(xintercept = 0, linewidth = 0.5, color = "black") +
+  scale_color_manual(values = cols) +
+  scale_shape_manual(values = shps) +
+  labs(
+    title = "Beta comparison (File1 vs File2)",
+    subtitle = sprintf("Common pairs: n=%d | R²=%.3f | slope p=%.2e", nrow(common), r2, pval),
+    x = "Transverse_original",
+    y = "Transverse_replication",
+    color = NULL, shape = NULL
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.border = element_rect(color = "black", fill = NA, linewidth = 0.5),
+    axis.ticks = element_line(color = "black", linewidth = 0.5)
+  )
+
+
+#####consistency
+MR_data_origin <- fread(
+  file = "/data/slurm/wanghc/microbiome_QTL/MR_gut_microbiome/study_wise_BH_MR/study_wise_BH/Transverse_eQTL.filtered.smr.gene.loo.MR",
+  sep = "\t",
+  header = T,
+  col.names = c("exposure", "outcome", "method", "nsnp", "b_origin", "se_origin", "pval_origin","chr_origin","Tissue_origin", 
+                "adjusted_pval_origin", "gene_name","gene_start_origin","gene_end_origin")
+)
+
+
+MR_data_rep <- fread(file = paste0("/data/slurm/wanghc/microbiome_QTL/validation_eQTL/study_BH_MR/Transverse-microbiome.filtered.gene.MR"), sep = "\t", header = T, 
+                       col.names = c("exposure",       "outcome", "method",  "nsnp",   "b_rep" ,     "se_rep",     "pval_rep",  "chr_rep", 
+                                     "adjusted_pval_rep",   "gene_name"))
+
+
+
+# Merge the two datasets by "exposure" and "outcome"
+common_rows <- merge(MR_data_origin, MR_data_rep, by = c("gene_name", "outcome"))
+
+# Check sign consistency of "b" values
+common_rows[, consistent_sign := sign(b_origin) == sign(b_rep)]
+
+# Calculate the percentage of rows with consistent signs
+total_rows <- nrow(common_rows)
+consistent_rows <- sum(common_rows$consistent_sign, na.rm = TRUE)
+percentage_consistent <- (consistent_rows / total_rows) * 100
+
+
