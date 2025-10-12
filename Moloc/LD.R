@@ -66,7 +66,7 @@ for (i in seq_along(split_data)) {
 
 #ct.list = c('Ast','Exc','Inh','Oli','Mic','Opc')
 
-exts = c(1000,10000) # try extend for 1k and 10k
+exts = c(1000,15000) # try extend for 1k and 15k
 
 for(i in 1:22){
   qtl = fread(paste0("/data/slurm/wanghc/microbiome_QTL/LDscore/Ileum_microbiome_expo_bed/Ileum_microbiome_expo_bed/Ileum.chr",i,".signif.hg19.bed"),sep = "\t", header = FALSE)
@@ -86,7 +86,7 @@ for(i in 1:22){
 
 for s in $(seq 1 22)
 do
-/data/slurm/wanghc/ldsc/make_annot.py --bed-file /data/slurm/wanghc/microbiome_QTL/LDscore/Ileum_expo_bed/Ileum.chr$s.signif.hg19.ext1000.bed --bimfile /data/slurm/xiongxs/PublicData/LDSC/1000G_EUR_Phase3_plink/1000G.EUR.QC.$s.bim  --annot-file /data/slurm/wanghc/microbiome_QTL/LDscore/annotation/Ileum.chr$s.signif.hg19.ext1000.annot.gz   1>Ileum.$s.out 2>Ileum.$s.err & 
+/data/slurm/wanghc/ldsc/make_annot.py --bed-file /data/slurm/wanghc/microbiome_QTL/LDscore/Ileum_expo_bed/Ileum.chr$s.signif.hg19.ext15000.bed --bimfile /data/slurm/xiongxs/PublicData/LDSC/1000G_EUR_Phase3_plink/1000G.EUR.QC.$s.bim  --annot-file /data/slurm/wanghc/microbiome_QTL/LDscore/annotation/Ileum.chr$s.signif.hg19.ext15000.annot.gz   1>Ileum.$s.out 2>Ileum.$s.err & 
   done
 
 
@@ -98,7 +98,7 @@ do
 
 for s  in $(seq 1 22)
 do
-python    /data/slurm/wanghc/ldsc/ldsc.py   --l2 --bfile /data/slurm/xiongxs/PublicData/LDSC/1000G_EUR_Phase3_plink/1000G.EUR.QC.$s  --ld-wind-cm 1 --annot annotation/$a.chr$s.signif.hg19.ext1000.annot.gz --thin-annot --out    annotation/$a.signif.hg19.ext1000.chr$s  --print-snps /data/slurm/xiongxs/PublicData/LDSC/listHM3.txt 1>$a.$s.out 2>$a.$s.err & 
+python    /data/slurm/wanghc/ldsc/ldsc.py   --l2 --bfile /data/slurm/xiongxs/PublicData/LDSC/1000G_EUR_Phase3_plink/1000G.EUR.QC.$s  --ld-wind-cm 1 --annot annotation/$a.chr$s.signif.hg19.ext15000.annot.gz --thin-annot --out    annotation/$a.signif.hg19.ext15000.chr$s  --print-snps /data/slurm/xiongxs/PublicData/LDSC/listHM3.txt 1>$a.$s.out 2>$a.$s.err & 
   done
 wait
 done
@@ -303,7 +303,7 @@ for(ct in cts.list){
   for(trait in samples_data){
     print(ct)
     print(trait)
-    df = read.table(paste0("/data/slurm/wanghc/microbiome_QTL/LDscore/LDSC_out_MR_diseases_ext1k/",ct,"/",ct,".",trait,".baseline_v2.2.coeff.results"),head=T)
+    df = read.table(paste0("/data/slurm/wanghc/microbiome_QTL/LDscore/LDSC_out_MR_diseases_ext15k/",ct,"/",ct,".",trait,".baseline_v2.2.coeff.results"),head=T)
     df = df[1,]
     df$diseases_or_traits = trait
     df$tissue = ct
@@ -311,31 +311,29 @@ for(ct in cts.list){
   }
 }
 
-saveRDS(df.merge,'/data/slurm/wanghc/microbiome_QTL/LDscore/LDSC_out_MR_diseases_ext1k/MR_diseases.LDSC_output_ext1k.rds')
-write.table(df.merge, file = print(paste0("/data/slurm/wanghc/microbiome_QTL/LDscore/LDSC_out_MR_diseases_ext1k/MR_diseases.LDSC_output_ext1k.txt")), quote = FALSE, sep = "\t", row.names = FALSE)
+saveRDS(df.merge,'/data/slurm/wanghc/microbiome_QTL/LDscore/LDSC_out_MR_diseases_ext15k/MR_diseases.LDSC_output_ext15k.rds')
+write.table(df.merge, file = print(paste0("/data/slurm/wanghc/microbiome_QTL/LDscore/LDSC_out_MR_diseases_ext15k/MR_diseases.LDSC_output_ext15k.txt")), quote = FALSE, sep = "\t", row.names = FALSE)
 
 
 
 
 
-LDSC_out_ext10k <- fread(file = print(paste0("/data/slurm/wanghc/microbiome_QTL/LDscore/LDSC_out_MR_diseases_ext10k/MR_diseases.LDSC_output_ext10k.txt")) , sep = "\t", header = TRUE) 
+LDSC_out_ext15k <- fread(file = print(paste0("/data/slurm/wanghc/microbiome_QTL/LDscore/LDSC_out_MR_diseases_ext15k/MR_diseases.LDSC_output_ext15k.txt")) , sep = "\t", header = TRUE) 
 
 
 
-filtered_df <- LDSC_out_ext10k %>%
+filtered_df <- LDSC_out_ext15k %>%
   filter(Enrichment > 1 & Enrichment_p < 0.05)
 
-LDSC_out_ext10k$adjusted_pval <- p.adjust(LDSC_out_ext10k$Enrichment_p, method="fdr")
+LDSC_out_ext15k$adjusted_pval <- p.adjust(LDSC_out_ext15k$Enrichment_p, method="fdr")
 
-#significant_results <- LDSC_out_ext10k[LDSC_out_ext10k$adjusted_pval < 0.1, ]
-#filtered_df <- significant_results[significant_results$Enrichment>1]
 
-filtered_df <- LDSC_out_ext10k %>%
+filtered_df <- LDSC_out_ext15k %>%
   filter(Enrichment > 1 & adjusted_pval < 0.1)
 
 
 
-write.table(filtered_df, file = print(paste0("/data/slurm/wanghc/microbiome_QTL/LDscore/LDSC_out_MR_diseases_ext1k/MR_diseases.LDSC_output_ext1k.filtered.txt")), quote = FALSE, sep = "\t", row.names = FALSE)
+write.table(filtered_df, file = print(paste0("/data/slurm/wanghc/microbiome_QTL/LDscore/LDSC_out_MR_diseases_ext15k/MR_diseases.LDSC_output_ext15k.filtered.txt")), quote = FALSE, sep = "\t", row.names = FALSE)
 
 ukb_meta_file <-paste0 ("/data/slurm/wanghc/microbiome_QTL/moloc_gut_microbiome/diseases/ukb.info.table.new.txt")
 ukb_meta <- fread(ukb_meta_file, sep = "\t", header = TRUE, col.names = c("ID", "Description", "category", "pops", "num_pops", "Ncases","n_controls_EUR","filename","N"))
@@ -358,7 +356,7 @@ merged_data <- merged_data %>%
 merged_data$diseases_or_traits <- coalesce(merged_data$"Trait tag", merged_data$diseases_or_traits)
 merged_data <- merged_data %>% dplyr::select(-Decription,-Consortium, -Population, -Category.y, -Ncase,-Ncontrol,-Nsnps,-N,-Sex,-PMID,-Year,-URL,-Remarks,-Type,-`Trait tag`)
 
-write.table(merged_data, file = print(paste0("/data/slurm/wanghc/microbiome_QTL/LDscore/LDSC_out_MR_diseases_ext1k/MR_diseases.LDSC_output_ext1k.filtered_des.txt")), quote = FALSE, sep = "\t", row.names = FALSE)
+write.table(merged_data, file = print(paste0("/data/slurm/wanghc/microbiome_QTL/LDscore/LDSC_out_MR_diseases_ext15k/MR_diseases.LDSC_output_ext15k.filtered_des.txt")), quote = FALSE, sep = "\t", row.names = FALSE)
 
 
 
